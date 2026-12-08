@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Memories">
+<meta name="theme-color" content="#08070c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<title>Memory app demo</title>
+<meta name="claude:search" content="A tappable phone prototype of a dark life-memory app, built to be filmed. You pick a photo, tap a large Add memory button, watch the photo fly onto a vertical timeline of past adventures, then tap it to expand full screen. Near-black screens with deep purple accents, like a mock iPhone app demo.">
+<style>
+/* VOICE: a confident, cinematic night-mode app, legible from across a room on camera.
+   IDEA: a scrapbook timeline where today's photo is dropped onto the thread of your life.
+   PICTURE: the user's own photo is the hero on every screen; past memories are small illustrated tiles.
+   COLOUR and TYPE: near-black #08070c, layered charcoal surfaces, one deep purple accent; SF Rounded bold titles, SF Text body.
+   LAYOUT: full-bleed phone screens, one job per screen, huge tap targets, safe-area aware. */
+:root{color-scheme:dark;--bg:#08070c;--s1:#12101a;--s2:#1b1826;--line:#2a2538;--ink:#f4f1fb;--mute:#8f88a3;--acc:#7c4dff;--acc2:#b9a2ff;--accd:#4b2aa8}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hidden;overscroll-behavior:none}
+body{font:17px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-font-smoothing:antialiased}
+.r{font-family:ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;font-weight:800;letter-spacing:-.01em}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.scr{position:fixed;inset:0;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 14px) 20px calc(env(safe-area-inset-bottom) + 18px);opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
+.scr.on{opacity:1;visibility:visible;transition:opacity .3s}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.logo{display:flex;align-items:center;justify-content:center;gap:8px;font-size:24px;height:44px}
+.logo b{width:14px;height:14px;border-radius:50%;background:var(--acc);box-shadow:0 0 14px var(--acc)}
+.h1{font-size:34px;line-height:1.08;margin:26px 0 8px;text-wrap:balance}
+.sub{color:var(--mute);margin:0 0 22px;font-size:18px}
+.drop{flex:1;max-height:480px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;border-radius:30px;border:2px dashed #3d3355;background:radial-gradient(120% 80% at 50% 40%,#1a1330 0%,var(--s1) 70%);cursor:pointer;position:relative;overflow:hidden;transition:transform .15s}
+.drop:active{transform:scale(.98)}
+.drop::before{content:"";position:absolute;inset:-40%;background:radial-gradient(closest-side,rgba(124,77,255,.18),transparent);animation:breathe 3.2s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.15);opacity:.6}}
+.plus{position:relative;width:88px;height:88px;border-radius:50%;background:var(--acc);display:grid;place-items:center;box-shadow:0 10px 40px rgba(124,77,255,.55)}
+.plus svg{width:40px;height:40px;stroke-width:2.8;color:#fff}
+.drop .t{position:relative;font-size:24px}
+.drop .m{position:relative;color:var(--mute);font-size:16px}
+#file{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+</style>
+<section class="scr on" id="s-up">
+  <div class="logo" data-reset aria-label="Reset"><b></b></div>
+  <h1 class="h1 r">What did you do today?</h1>
+  <p class="sub">Add a photo to start a new memory.</p>
+  <label class="drop" for="file">
+    <span class="plus"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
+    <span class="t r">Choose a photo</span>
+    <span class="m">From your camera roll</span>
+  </label>
+  <input type="file" id="file" accept="image/*">
+</section>
+
+<style>
+.bar{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;height:44px}
+.bar h2{margin:0;text-align:center;font-size:19px}
+.back{width:44px;height:44px;display:grid;place-items:center;color:var(--ink);background:none;border:0;padding:0;cursor:pointer}
+.back svg{width:26px;height:26px}
+.pv{width:min(100%,46dvh);aspect-ratio:1;margin:18px auto 0;border-radius:26px;overflow:hidden;background:var(--s2);box-shadow:0 20px 60px rgba(0,0,0,.6),0 0 0 1px var(--line)}
+.pv img,.card img{width:100%;height:100%;object-fit:cover;display:block}
+.meta{margin:20px 2px 0}
+.meta .d{color:var(--acc2);font-size:16px;font-weight:600}
+.meta .n{font-size:30px;margin:2px 0 12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:flex;align-items:center;gap:7px;height:36px;padding:0 13px;border-radius:12px;background:var(--s2);color:#d6d0e6;font-size:15px;font-weight:600}
+.chip svg{width:18px;height:18px;color:var(--acc2)}
+.grow{flex:1;min-height:16px}
+.add{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:70px;border:0;border-radius:22px;background:linear-gradient(180deg,#8a5cff,var(--acc));color:#fff;font-size:22px;cursor:pointer;box-shadow:0 12px 40px rgba(124,77,255,.5),inset 0 1px 0 rgba(255,255,255,.25);transition:transform .12s}
+.add:active{transform:scale(.97)}
+.add svg{width:26px;height:26px;stroke-width:2.8}
+</style>
+<section class="scr" id="s-new">
+  <div class="bar">
+    <button class="back" id="back" aria-label="Back"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <h2 class="r" data-reset>New memory</h2><span></span>
+  </div>
+  <div class="pv"><img id="prev" alt=""></div>
+  <div class="meta">
+    <div class="d" id="nDate"></div>
+    <div class="n r">New adventure</div>
+    <div class="chips">
+      <span class="chip"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Today</span>
+      <span class="chip"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>1 photo</span>
+      <span class="chip"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>First time</span>
+    </div>
+  </div>
+  <div class="grow"></div>
+  <button class="add r" id="add"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add memory</button>
+</section>
+
+<style>
+#s-tl{padding-bottom:0}
+.tlh{display:flex;align-items:flex-end;justify-content:space-between;margin:6px 0 14px}
+.tlh h1{margin:0;font-size:36px;line-height:1.05}
+.cnt{color:var(--mute);font-size:16px;font-weight:600;padding-bottom:5px}
+.cnt.bump{animation:bump .5s}
+@keyframes bump{40%{transform:scale(1.2);color:var(--acc2)}}
+.sc{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;margin:0 -20px;padding:4px 20px 24px;scrollbar-width:none}
+.sc::-webkit-scrollbar{display:none}
+.tl{position:relative}
+.tl::before{content:"";position:absolute;left:13px;top:10px;bottom:0;width:2px;border-radius:2px;background:linear-gradient(var(--acc),var(--line) 260px)}
+.it{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;padding-bottom:20px;position:relative}
+.dot{width:14px;height:14px;margin:6px 0 0 7px;border-radius:50%;background:var(--bg);border:2px solid #4a4160;position:relative;z-index:1}
+.lab{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:15px;font-weight:600;margin:2px 0 8px}
+.pill{font-size:12px;font-weight:700;color:#fff;background:var(--acc);padding:3px 8px;border-radius:8px}
+.pill.f{background:#2a2140;color:var(--acc2)}
+.new .dot{background:var(--acc);border-color:var(--acc2);box-shadow:0 0 0 5px rgba(124,77,255,.2),0 0 18px var(--acc)}
+.card{position:relative;width:100%;aspect-ratio:1;max-width:340px;border-radius:22px;overflow:hidden;background:var(--s2);cursor:pointer;box-shadow:0 0 0 1px var(--line)}
+.card .rel{position:absolute;left:12px;bottom:12px;display:flex;align-items:center;gap:7px;height:38px;padding:0 14px 0 11px;border-radius:19px;background:rgba(8,7,12,.62);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);font-size:15px;font-weight:700}
+.card .rel svg{width:16px;height:16px;fill:#fff;stroke:none}
+.nt{font-size:22px;margin:12px 0 0}
+.np{color:var(--mute);font-size:15px;margin-top:2px}
+.pulse .card{animation:glow 1.4s ease-out}
+@keyframes glow{0%{box-shadow:0 0 0 1px var(--acc),0 0 0 0 rgba(124,77,255,.7)}100%{box-shadow:0 0 0 1px var(--line),0 0 0 22px rgba(124,77,255,0)}}
+.pulse .dot{animation:ring 1.4s ease-out}
+@keyframes ring{0%{box-shadow:0 0 0 0 rgba(124,77,255,.8),0 0 18px var(--acc)}100%{box-shadow:0 0 0 16px rgba(124,77,255,0),0 0 18px var(--acc)}}
+.row{display:flex;gap:12px;align-items:center;padding:10px;border-radius:20px;background:var(--s1);box-shadow:0 0 0 1px #1f1b2b}
+.tile{width:84px;height:84px;border-radius:14px;overflow:hidden;flex:none}
+.tile svg{width:100%;height:100%;display:block}
+.row h3{margin:0 0 3px;font-size:18px;line-height:1.2}
+.row p{margin:0;color:var(--mute);font-size:15px;display:flex;align-items:center;gap:5px}
+.row p svg{width:15px;height:15px}
+.row .w{margin-top:6px;font-size:13px;color:#a79fbd}
+.tabs{display:flex;justify-content:space-around;margin:0 -20px;padding:10px 20px calc(env(safe-area-inset-bottom) + 8px);background:rgba(12,10,18,.92);border-top:1px solid #1d1a29}
+.tabs span{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:600;color:#6c6580;min-width:64px}
+.tabs span.on{color:var(--acc2)}
+.tabs svg{width:25px;height:25px}
+</style>
+<section class="scr" id="s-tl">
+  <div class="tlh"><h1 class="r" data-reset>Memories</h1><span class="cnt" id="cnt">6 memories</span></div>
+  <div class="sc" id="sc">
+    <div class="tl" id="tl">
+      <div class="it new" id="newIt">
+        <span class="dot"></span>
+        <div>
+          <div class="lab">Today <span class="pill">New</span></div>
+          <div class="card" id="newCard"><img id="newImg" alt=""><span class="rel"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></svg>Tap to relive</span></div>
+          <div class="nt r">New adventure</div>
+          <div class="np" id="tDate"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <nav class="tabs">
+    <span class="on"><svg class="i" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2"/><circle cx="6" cy="18" r="2"/><path d="M6 8v8M11 6h9M11 18h9M11 12h6"/></svg>Timeline</span>
+    <span><svg class="i" viewBox="0 0 24 24"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Map</span>
+    <span><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>You</span>
+  </nav>
+</section>
+
+<style>
+#full{position:fixed;display:none;overflow:hidden;background:#000;z-index:20;cursor:pointer}
+#full img{width:100%;height:100%;object-fit:cover;display:block;transform-origin:50% 45%}
+.fly{position:fixed;object-fit:cover;z-index:30;border-radius:24px;box-shadow:0 30px 80px rgba(0,0,0,.7),0 0 40px rgba(124,77,255,.45);pointer-events:none}
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 10px);z-index:40;display:flex;align-items:center;gap:8px;height:44px;padding:0 18px 0 12px;border-radius:22px;background:#1e1830;box-shadow:0 10px 30px rgba(0,0,0,.5),0 0 0 1px #3a2f58;font-weight:700;font-size:16px;white-space:nowrap;transform:translate(-50%,-80px);transition:transform .45s cubic-bezier(.2,.9,.2,1.2)}
+.toast.on{transform:translate(-50%,0)}
+.toast i{width:24px;height:24px;border-radius:50%;background:var(--acc);display:grid;place-items:center}
+.toast svg{width:15px;height:15px;stroke-width:3.2;color:#fff}
+</style>
+<div id="full"><img id="fullImg" alt=""></div>
+<div class="toast" id="toast"><i><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>Added to your timeline</div>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const S = { up: $('#s-up'), nw: $('#s-new'), tl: $('#s-tl') };
+const file = $('#file'), prev = $('#prev'), newImg = $('#newImg'), fullImg = $('#fullImg');
+const newIt = $('#newIt'), newCard = $('#newCard'), full = $('#full'), sc = $('#sc'), cnt = $('#cnt'), toast = $('#toast');
+let url = null, busy = false, kb = null, tt = null, taps = 0;
+const ease = 'cubic-bezier(.22,.8,.2,1)';
+
+const pin = '<svg class="i" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
+const scenes = {
+  swim: g => `<defs><linearGradient id="${g}" x2="0" y2="1"><stop stop-color="#0a1426"/><stop offset="1" stop-color="#1a4a66"/></linearGradient></defs><rect width="100" height="100" fill="url(#${g})"/><circle cx="72" cy="25" r="20" fill="#e9eefc" opacity=".07"/><circle cx="72" cy="25" r="9" fill="#e9eefc"/><path d="M0 60q25-5 50 0t50 0v40H0z" fill="#0b2738"/><path d="M58 70h24M52 78h32M62 86h16" stroke="#cfe3ff" stroke-opacity=".4" stroke-width="1.6" stroke-linecap="round"/><circle cx="30" cy="64" r="3.2" fill="#040c13"/>`,
+  maze: g => `<defs><linearGradient id="${g}" x2="0" y2="1"><stop stop-color="#140a10"/><stop offset="1" stop-color="#4a2210"/></linearGradient></defs><rect width="100" height="100" fill="url(#${g})"/><circle cx="26" cy="24" r="10" fill="#ff9a3c"/><path d="M0 100V60l6-14 6 14 6-17 6 17 6-12 6 12 6-19 6 19 6-14 6 14 6-16 6 16 6-11 6 11 6-15 6 15 4-8v39z" fill="#3a230b"/><path d="M0 100V76l8-12 8 12 8-15 8 15 8-10 8 10 8-16 8 16 8-12 8 12 8-14 8 14 4-6v20z" fill="#1a0f06"/>`,
+  summit: g => `<defs><linearGradient id="${g}" x2="0" y2="1"><stop stop-color="#2b1145"/><stop offset=".75" stop-color="#e2734a"/></linearGradient></defs><rect width="100" height="100" fill="url(#${g})"/><circle cx="54" cy="62" r="12" fill="#ffc27d"/><path d="M0 100V72l22-22 12 10 18-26 18 24 12-10 18 18v34z" fill="#1d1229"/><path d="M0 100V86l30-12 20 8 26-14 24 12v20z" fill="#0d0914"/><circle cx="52" cy="35" r="1.6" fill="#0d0914"/>`,
+  cliff: g => `<defs><linearGradient id="${g}" x2="0" y2="1"><stop stop-color="#173a5c"/><stop offset="1" stop-color="#6aa6cf"/></linearGradient></defs><rect width="100" height="100" fill="url(#${g})"/><path d="M0 100V28l20 5 6 67z" fill="#8a4626"/><path d="M100 100V40l-16 6-6 54z" fill="#6e3820"/><rect y="78" width="100" height="22" fill="#0f3b57"/><path d="M38 40c4 6 6 12 6 22" stroke="#fff" stroke-opacity=".5" stroke-width="1.2" fill="none" stroke-dasharray="2 3"/><circle cx="44" cy="64" r="3" fill="#0b1b28"/>`,
+  joust: g => `<defs><linearGradient id="${g}" x2="0" y2="1"><stop stop-color="#1c2640"/><stop offset="1" stop-color="#3f5878"/></linearGradient></defs><rect width="100" height="100" fill="url(#${g})"/><rect y="70" width="100" height="30" fill="#1f4626"/><circle cx="50" cy="46" r="9" fill="#f5f2ea"/><circle cx="38" cy="40" r="5" fill="#f5f2ea" opacity=".9"/><circle cx="62" cy="38" r="6" fill="#f5f2ea" opacity=".9"/><circle cx="58" cy="54" r="4" fill="#f5f2ea" opacity=".8"/><circle cx="30" cy="30" r="2.5" fill="#f5f2ea" opacity=".7"/><circle cx="70" cy="28" r="2" fill="#f5f2ea" opacity=".7"/><rect x="18" y="52" width="9" height="20" rx="4" fill="#0e1420"/><rect x="74" y="52" width="9" height="20" rx="4" fill="#0e1420"/>`,
+  moab: g => `<defs><linearGradient id="${g}" x2="0" y2="1"><stop stop-color="#4a2148"/><stop offset=".8" stop-color="#f19a5b"/></linearGradient></defs><rect width="100" height="100" fill="url(#${g})"/><path d="M0 72h16V56h22v16h18V48h14v24h30v28H0z" fill="#8e3b22"/><path d="M0 86h100v14H0z" fill="#5a2414"/><path d="M42 100l7-28h3l8 28z" fill="#1d1418"/><path d="M50.5 76v3M50.5 84v4M51 93v5" stroke="#f3d27a" stroke-width="1"/>`
+};
+const past = [
+  { t: 'Night swim', p: 'Deer Creek Reservoir', d: 'Nov 22', k: 'swim', w: 'with Jake' },
+  { t: 'Haunted corn maze', p: 'Lehi, UT', d: 'Oct 31', k: 'maze', w: 'with Tay & Jake' },
+  { t: 'Sunrise summit', p: 'Mt. Timpanogos', d: 'Sep 14', k: 'summit', f: 1 },
+  { t: 'Cliff jumping', p: 'Lake Powell', d: 'Aug 3', k: 'cliff', w: 'with the crew' },
+  { t: 'Milk jousting finals', p: 'The backyard', d: 'Jul 4', k: 'joust', f: 1 },
+  { t: 'Road trip', p: 'Moab, UT', d: 'Jun 9 – 11', k: 'moab', w: 'with Sam' }
+];
+$('#tl').insertAdjacentHTML('beforeend', past.map((m, i) => `
+  <div class="it old"><span class="dot"></span><div>
+    <div class="lab">${m.d}${m.f ? ' <span class="pill f">First</span>' : ''}</div>
+    <div class="row"><div class="tile"><svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice">${scenes[m.k]('g' + i)}</svg></div>
+    <div><h3 class="r">${m.t}</h3><p>${pin}${m.p}</p>${m.w ? `<div class="w">${m.w}</div>` : ''}</div></div>
+  </div></div>`).join(''));
+const olds = [...document.querySelectorAll('.it.old')];
+
+function show(k) { for (const n in S) S[n].classList.toggle('on', n === k); }
+function today(o) { return new Date().toLocaleDateString('en-US', o); }
+
+function reset() {
+  busy = false;
+  if (kb) { kb.cancel(); kb = null; }
+  full.getAnimations().forEach(a => a.cancel());
+  full.style.display = 'none';
+  newCard.style.opacity = '';
+  newIt.classList.remove('pulse');
+  toast.classList.remove('on');
+  document.querySelectorAll('.fly').forEach(f => f.remove());
+  if (url) { URL.revokeObjectURL(url); url = null; }
+  prev.removeAttribute('src'); newImg.removeAttribute('src'); fullImg.removeAttribute('src');
+  prev.style.opacity = '';
+  file.value = '';
+  cnt.textContent = '6 memories';
+  show('up');
+}
+
+file.addEventListener('change', () => {
+  const f = file.files && file.files[0];
+  if (!f) return;
+  if (url) URL.revokeObjectURL(url);
+  url = URL.createObjectURL(f);
+  prev.src = newImg.src = fullImg.src = url;
+  $('#nDate').textContent = today({ weekday: 'long', month: 'long', day: 'numeric' });
+  $('#tDate').textContent = today({ month: 'short', day: 'numeric', year: 'numeric' });
+  show('nw');
+});
+$('#back').addEventListener('click', () => { if (!busy) reset(); });
+
+$('#add').addEventListener('click', () => {
+  if (busy || !url) return;
+  busy = true;
+  const a = prev.getBoundingClientRect();
+  sc.scrollTop = 0;
+  newIt.classList.remove('pulse');
+  newCard.style.opacity = '0';
+  const b = newCard.getBoundingClientRect();
+  const fly = document.createElement('img');
+  fly.className = 'fly'; fly.src = url;
+  document.body.appendChild(fly);
+  prev.style.opacity = '0';
+  show('tl');
+  const H = newIt.offsetHeight;
+  olds.forEach((el, i) => el.animate(
+    [{ transform: `translateY(${-H}px)` }, { transform: 'none' }],
+    { duration: 700, delay: 150 + i * 35, easing: ease, fill: 'backwards' }));
+  const box = (x, y, w, h, r) => ({ left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px', borderRadius: r + 'px' });
+  const mw = a.width * .82, mx = a.left + (a.width - mw) / 2, my = a.top + (a.height - mw) / 2 - 50;
+  fly.animate([
+    box(a.left, a.top, a.width, a.height, 26),
+    { ...box(mx, my, mw, mw, 24), offset: .35 },
+    box(b.left, b.top, b.width, b.height, 22)
+  ], { duration: 850, easing: ease, fill: 'forwards' }).onfinish = () => {
+    newCard.style.opacity = '';
+    fly.remove();
+    prev.style.opacity = '';
+    void newIt.offsetWidth;
+    newIt.classList.add('pulse');
+    cnt.textContent = '7 memories';
+    cnt.classList.remove('bump'); void cnt.offsetWidth; cnt.classList.add('bump');
+    toast.classList.add('on');
+    setTimeout(() => toast.classList.remove('on'), 1800);
+    busy = false;
+  };
+});
+
+newCard.addEventListener('click', () => {
+  if (busy || !url) return;
+  busy = true;
+  const r = newCard.getBoundingClientRect();
+  full.style.display = 'block';
+  newCard.style.opacity = '0';
+  full.animate([
+    { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', borderRadius: '22px' },
+    { left: '0px', top: '0px', width: innerWidth + 'px', height: innerHeight + 'px', borderRadius: '0px' }
+  ], { duration: 560, easing: ease, fill: 'forwards' }).onfinish = () => {
+    busy = false;
+  };
+});
+
+full.addEventListener('click', () => {
+  if (busy) return;
+  busy = true;
+  const r = newCard.getBoundingClientRect();
+  if (kb) { kb.cancel(); kb = null; }
+  full.getAnimations().forEach(a => a.cancel());
+  full.animate([
+    { left: '0px', top: '0px', width: innerWidth + 'px', height: innerHeight + 'px', borderRadius: '0px' },
+    { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', borderRadius: '22px' }
+  ], { duration: 420, easing: ease }).onfinish = () => {
+    full.style.display = 'none';
+    newCard.style.opacity = '';
+    busy = false;
+  };
+});
+
+document.querySelectorAll('[data-reset]').forEach(el => el.addEventListener('click', () => {
+  taps++;
+  clearTimeout(tt);
+  tt = setTimeout(() => { taps = 0; }, 650);
+  if (taps >= 3) { taps = 0; reset(); }
+}));
+addEventListener('pageshow', e => { if (e.persisted) reset(); });
+reset();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
