@@ -171,51 +171,93 @@ input,textarea{-webkit-user-select:text;user-select:text}
 </section>
 
 <style>
-#s-win{align-items:center;justify-content:flex-start;gap:14px;cursor:pointer}
-.slot{width:132px;height:132px;flex:none;margin-top:10px;border-radius:24px}
-.bt{width:100%;max-width:420px;opacity:0;transform:translateY(18px) scale(.98);transition:opacity .45s,transform .55s cubic-bezier(.2,.9,.2,1.15)}
-.bt.in{opacity:1;transform:none}
-.days{text-align:center;padding:6px 0 2px}
-.days .big{font-size:76px;line-height:1;color:var(--acc2);text-shadow:0 0 30px rgba(124,77,255,.6);font-variant-numeric:tabular-nums;display:inline-block}
+#s-win{align-items:center;justify-content:flex-start;cursor:pointer}
+.slot{width:110px;height:110px;flex:none;margin-top:8px;border-radius:22px}
+.stage{position:relative;flex:1;width:100%;max-width:420px}
+.bt{position:absolute;left:0;right:0;top:50%;opacity:0;transform:translateY(-40%) scale(.92);pointer-events:none;transition:opacity .4s,transform .55s cubic-bezier(.2,.9,.2,1.15)}
+.bt.in{opacity:1;transform:translateY(-50%)}
+.bt.out{opacity:0;transform:translateY(-62%) scale(.96);transition:opacity .3s,transform .4s}
+.days{text-align:center}
+.days .big{font-size:120px;line-height:1;color:var(--acc2);text-shadow:0 0 40px rgba(124,77,255,.6);font-variant-numeric:tabular-nums;display:inline-block}
 .days .big.pop{animation:pop .5s}
 @keyframes pop{40%{transform:scale(1.25)}}
-.days .cap{color:var(--mute);font-size:17px;font-weight:600;margin-top:6px}
+.days .cap{color:var(--mute);font-size:21px;font-weight:600;margin-top:10px}
 .days .cap b{color:var(--ink)}
-.box{display:flex;gap:14px;align-items:center;padding:16px;border-radius:22px;background:var(--s1);box-shadow:0 0 0 1px var(--line)}
-.box.done{box-shadow:0 0 0 1px var(--acc),0 0 30px rgba(124,77,255,.25);transition:box-shadow .4s}
-.ico{width:50px;height:50px;border-radius:15px;background:#231b3d;display:grid;place-items:center;flex:none;color:var(--acc2);position:relative}
-.ico svg{width:26px;height:26px}
-.box.done .ico{background:var(--acc);color:#fff}
-.bx{flex:1;min-width:0}
-.bx .k{font-size:13px;font-weight:700;color:var(--acc2)}
-.bx .t{font-size:18px;margin:1px 0 9px;line-height:1.2}
-.bar2{height:9px;border-radius:5px;background:var(--s2);overflow:hidden}
-.bar2 i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#5b33d6,var(--acc),var(--acc2));transition:width .7s cubic-bezier(.3,.7,.2,1)}
-.bx .s span{white-space:nowrap}
-.bx .s{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:6px;font-variant-numeric:tabular-nums}
-.xp{font-size:16px;font-weight:800;color:var(--acc2);opacity:0;transform:scale(.6);transition:opacity .3s,transform .45s cubic-bezier(.2,.9,.2,1.4);white-space:nowrap}
+.qc{border-radius:26px;overflow:hidden;background:var(--s1);box-shadow:0 0 0 1px var(--line),0 20px 60px rgba(0,0,0,.5);transition:box-shadow .4s}
+.qc.done{box-shadow:0 0 0 2px var(--acc),0 0 50px rgba(124,77,255,.35)}
+.qimg{position:relative;aspect-ratio:16/10}
+.qimg svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.qtag{position:absolute;left:14px;top:14px;display:flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:16px;background:rgba(8,7,12,.6);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);font-size:14px;font-weight:700}
+.qtag svg{position:static;width:15px;height:15px}
+.qok{position:absolute;right:14px;top:14px;width:46px;height:46px;border-radius:50%;background:var(--acc);display:grid;place-items:center;box-shadow:0 0 30px rgba(124,77,255,.8);opacity:0;transform:scale(.3) rotate(-30deg);transition:opacity .25s,transform .5s cubic-bezier(.2,.9,.2,1.5)}
+.qok svg{position:static;width:26px;height:26px;color:#fff;stroke-width:3.2}
+.qc.done .qok{opacity:1;transform:none}
+.qb{padding:16px 18px 18px}
+.qb .t{font-size:24px;line-height:1.15;margin:0 0 12px}
+.bar2{height:12px;border-radius:6px;background:var(--s2);overflow:hidden}
+.bar2 i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#5b33d6,var(--acc),var(--acc2));transition:width .7s cubic-bezier(.3,.7,.2,1)}
+.qs{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:16px;color:var(--mute);font-weight:600}
+.xp{font-size:22px;color:var(--acc2);opacity:0;transform:scale(.5);transition:opacity .3s,transform .5s cubic-bezier(.2,.9,.2,1.5)}
 .xp.on{opacity:1;transform:none}
-.lvn{font-size:30px;width:50px;text-align:center;color:var(--acc2);flex:none}
-.lvn.pop{animation:pop .55s}
-.burst{position:absolute;inset:-8px;border-radius:20px;pointer-events:none}
-.burst.go{animation:burst .8s ease-out}
-@keyframes burst{0%{box-shadow:0 0 0 0 rgba(185,162,255,.9)}100%{box-shadow:0 0 0 26px rgba(185,162,255,0)}}
+.lv{text-align:center}
+.ring{position:relative;width:200px;height:200px;margin:0 auto}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:14}
+.ring .tr{stroke:var(--s2)}
+.ring .pr{stroke:url(#lg);stroke-linecap:round;transition:stroke-dashoffset .8s cubic-bezier(.3,.7,.2,1)}
+.ring .num{position:absolute;inset:0;display:grid;place-items:center;font-size:84px;color:var(--ink);line-height:1}
+.ring .num.pop{animation:pop .55s}
+.ring .burst{position:absolute;inset:10px;border-radius:50%;pointer-events:none}
+.ring .burst.go{animation:burst .9s ease-out}
+@keyframes burst{0%{box-shadow:0 0 0 0 rgba(185,162,255,.9)}100%{box-shadow:0 0 0 60px rgba(185,162,255,0)}}
+.lv .h{font-size:34px;margin:16px 0 2px}
+.lv .sub{color:var(--acc2);font-size:19px;font-weight:700}
+.lv .xpline{color:var(--mute);font-size:16px;margin-top:6px;font-variant-numeric:tabular-nums}
 .skip{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 18px);left:0;right:0;text-align:center;color:#4f4864;font-size:13px}
 </style>
 <section class="scr" id="s-win">
   <div class="slot" id="slot"></div>
-  <div class="bt days" id="b1"><span class="big r" id="days">12</span><div class="cap" id="dcap">days since your last adventure</div></div>
-  <div class="bt" id="b2"><div class="box" id="qbox">
-    <span class="ico"><svg class="i" viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg></span>
-    <div class="bx"><div class="k">Weekly quest</div><div class="t r">Try something for the first time</div>
-      <div class="bar2"><i id="qbar" style="width:66%"></i></div><div class="s"><span id="qtxt">2 / 3</span><span id="qend">Ends Sunday</span></div></div>
-    <span class="xp r" id="qxp">+150 XP</span>
-  </div></div>
-  <div class="bt" id="b3"><div class="box" id="lbox">
-    <span class="lvn r" id="lvn">7<span class="burst" id="burst"></span></span>
-    <div class="bx"><div class="k" id="lk">Level 7 · Explorer</div><div class="t r" id="lt">Keep making lore</div>
-      <div class="bar2"><i id="lbar" style="width:72%"></i></div><div class="s"><span id="ltxt">1,440 / 2,000 XP</span><span id="lnext">Next: Level 8</span></div></div>
-  </div></div>
+  <div class="stage">
+    <div class="bt days" id="b1"><span class="big r" id="days">12</span><div class="cap" id="dcap">days since your last adventure</div></div>
+    <div class="bt" id="b2"><div class="qc" id="qbox">
+      <div class="qimg">
+        <svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <defs>
+            <linearGradient id="qs1" x2="0" y2="1"><stop stop-color="#1b1240"/><stop offset=".5" stop-color="#7a3f7a"/><stop offset=".78" stop-color="#f08a5d"/><stop offset="1" stop-color="#ffcf8a"/></linearGradient>
+            <radialGradient id="qs2"><stop stop-color="#fff1c9"/><stop offset=".35" stop-color="#ffc98a" stop-opacity=".7"/><stop offset="1" stop-color="#ffc98a" stop-opacity="0"/></radialGradient>
+            <linearGradient id="qs3" x2="0" y2="1"><stop stop-color="#7a5a48"/><stop offset="1" stop-color="#c9935f"/></linearGradient>
+          </defs>
+          <rect width="320" height="200" fill="url(#qs1)"/>
+          <circle cx="206" cy="104" r="60" fill="url(#qs2)"/>
+          <circle cx="206" cy="104" r="17" fill="#fff3d6"/>
+          <path d="M0 118l34-22 26 12 40-34 34 26 30-18 36 30 34-24 40 28 46-20v104H0z" fill="#6a4a86" opacity=".85"/>
+          <path d="M0 134l46-26 30 16 44-30 40 34 36-18 46 28 40-20 38 18v68H0z" fill="#3a2858"/>
+          <path d="M0 154l60-18 50 10 50-14 56 16 50-10 54 12v50H0z" fill="#21183a"/>
+          <path d="M118 200c10-20 26-38 36-52 6-8 8-14 6-20h6c1 8-1 14-5 22-8 16-16 32-18 50z" fill="url(#qs3)"/>
+          <path d="M150 200c4-18 12-36 18-50 4-8 4-14 2-22h-4c2 8 1 14-3 22-8 14-16 32-20 50z" fill="#d9a56c" opacity=".5"/>
+          <g fill="#0f0b1c"><path d="M0 200V128l10-26 10 26 6-16 8 16v72z"/><path d="M28 200v-58l9-24 9 24v58z"/><path d="M276 200v-62l10-28 10 28 6-14 8 14v62z"/><path d="M300 200v-46l8-20 8 20v46z"/><path d="M252 200v-40l7-18 7 18v40z"/></g>
+          <path d="M74 200c2-14 12-22 28-22s24 8 24 22z" fill="#2b1f2a"/><path d="M84 186c6-3 14-4 22-2" stroke="#c46a3c" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <path d="M194 200c0-14 8-22 24-22s26 8 28 22z" fill="#2b1f2a"/><path d="M214 184c8-2 16-1 22 2" stroke="#c46a3c" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <path d="M30 200L70 118" stroke="#1a1426" stroke-width="5" stroke-linecap="round"/><path d="M292 200L252 118" stroke="#1a1426" stroke-width="5" stroke-linecap="round"/>
+        </svg>
+        <span class="qtag"><svg class="i" viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>Weekly quest</span>
+        <span class="qok"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+      </div>
+      <div class="qb"><div class="t r">Try something for the first time</div>
+        <div class="bar2"><i id="qbar" style="width:66%"></i></div>
+        <div class="qs"><span id="qtxt">2 / 3</span><span class="xp r" id="qxp">+150 XP</span></div></div>
+    </div></div>
+    <div class="bt lv" id="b3">
+      <div class="ring">
+        <svg viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#5b33d6"/><stop offset=".6" stop-color="#7c4dff"/><stop offset="1" stop-color="#b9a2ff"/></linearGradient></defs>
+          <circle class="tr" cx="100" cy="100" r="86"/><circle class="pr" id="lring" cx="100" cy="100" r="86" stroke-dasharray="540.35" stroke-dashoffset="151.3"/></svg>
+        <span class="num r" id="lvn">7</span><span class="burst" id="burst"></span>
+      </div>
+      <div class="h r" id="lt">Level 7</div>
+      <div class="sub" id="lk">Explorer</div>
+      <div class="xpline" id="ltxt">1,440 / 2,000 XP</div>
+    </div>
+  </div>
   <div class="skip">Tap to skip</div>
 </section>
 
@@ -238,8 +280,9 @@ const S = { up: $('#s-up'), nw: $('#s-new'), win: $('#s-win'), tl: $('#s-tl') };
 const file = $('#file'), prev = $('#prev'), newImg = $('#newImg'), fullImg = $('#fullImg');
 const nName = $('#nName'), nDesc = $('#nDesc');
 const W = { win: $('#s-win'), slot: $('#slot'), b1: $('#b1'), b2: $('#b2'), b3: $('#b3'), days: $('#days'), dcap: $('#dcap'),
-  qbox: $('#qbox'), qbar: $('#qbar'), qtxt: $('#qtxt'), qxp: $('#qxp'), lbox: $('#lbox'), lvn: $('#lvn'), lk: $('#lk'), lt: $('#lt'),
-  lbar: $('#lbar'), ltxt: $('#ltxt'), lnext: $('#lnext') };
+  qbox: $('#qbox'), qbar: $('#qbar'), qtxt: $('#qtxt'), qxp: $('#qxp'), lvn: $('#lvn'), lk: $('#lk'), lt: $('#lt'),
+  ring: $('#lring'), ltxt: $('#ltxt') };
+const RING = 540.35;
 let timers = [], fly = null, phase = 0, level = 7;
 const later = (ms, fn) => timers.push(setTimeout(fn, ms));
 const newIt = $('#newIt'), newCard = $('#newCard'), full = $('#full'), sc = $('#sc'), cnt = $('#cnt'), toast = $('#toast');
@@ -308,37 +351,39 @@ $('#back').addEventListener('click', () => { if (!busy) reset(); });
 
 function resetWin() {
   level = 7;
-  [W.b1, W.b2, W.b3].forEach(b => b.classList.remove('in'));
+  [W.b1, W.b2, W.b3].forEach(x => x.classList.remove('in', 'out'));
   W.days.textContent = '12'; W.dcap.innerHTML = 'days since your last adventure';
-  W.qbox.classList.remove('done'); W.qbar.style.width = '66%'; W.qtxt.textContent = '2 / 3'; $('#qend').textContent = 'Ends Sunday'; W.qxp.classList.remove('on');
-  W.lbox.classList.remove('done'); W.lvn.firstChild.nodeValue = '7'; W.lk.textContent = 'Level 7 · Explorer';
-  W.lt.textContent = 'Keep making lore'; W.lbar.style.transition = ''; W.lbar.style.width = '72%';
-  W.ltxt.textContent = '1,440 / 2,000 XP'; W.lnext.textContent = 'Next: Level 8';
+  W.qbox.classList.remove('done'); W.qbar.style.width = '66%'; W.qtxt.textContent = '2 / 3'; W.qxp.classList.remove('on');
+  W.ring.style.transition = 'none'; W.ring.style.strokeDashoffset = RING * .28; void W.ring.getBoundingClientRect(); W.ring.style.transition = '';
+  W.lvn.textContent = '7'; W.lt.textContent = 'Level 7'; W.lk.textContent = 'Explorer'; W.ltxt.textContent = '1,440 / 2,000 XP';
 }
 const box = (r, rad) => ({ left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', borderRadius: rad + 'px' });
+const swap = (from, to) => { if (from) { from.classList.remove('in'); from.classList.add('out'); } if (to) to.classList.add('in'); };
+const repop = el => { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); };
 
 function countDown() {
   let n = 12; const step = () => {
     n--; W.days.textContent = n;
-    if (n > 0) later(70 + (12 - n) * 12, step);
-    else { W.days.classList.remove('pop'); void W.days.offsetWidth; W.days.classList.add('pop'); W.dcap.innerHTML = '<b>Back in action.</b> Clock reset.'; }
+    if (n > 0) later(60 + (12 - n) * 12, step);
+    else { repop(W.days); W.dcap.innerHTML = '<b>Back in action.</b> Clock reset.'; }
   };
-  later(350, step);
+  later(300, step);
 }
 function quest() {
   W.qbar.style.width = '100%';
-  later(700, () => { W.qbox.classList.add('done'); W.qtxt.textContent = '3 / 3 complete'; $('#qend').textContent = ''; W.qxp.classList.add('on'); });
+  later(700, () => { W.qbox.classList.add('done'); W.qtxt.textContent = '3 / 3 complete'; W.qxp.classList.add('on'); });
 }
 function levelUp() {
-  W.lbar.style.width = '100%'; W.ltxt.textContent = '2,000 / 2,000 XP';
-  later(750, () => {
+  W.ring.style.strokeDashoffset = 0; W.ltxt.textContent = '2,000 / 2,000 XP';
+  later(850, () => {
     level = 8;
-    W.lvn.firstChild.nodeValue = '8'; W.lvn.classList.remove('pop'); void W.lvn.offsetWidth; W.lvn.classList.add('pop');
-    $('#burst').classList.remove('go'); void W.lvn.offsetWidth; $('#burst').classList.add('go');
-    W.lbox.classList.add('done'); W.lk.textContent = 'Level 8 · Trailblazer'; W.lt.textContent = 'Level up!';
-    W.lbar.style.transition = 'none'; W.lbar.style.width = '0%';
-    requestAnimationFrame(() => { W.lbar.style.transition = ''; W.lbar.style.width = '12%'; });
-    W.ltxt.textContent = '240 / 2,400 XP'; W.lnext.textContent = 'Next: Level 9';
+    W.lvn.textContent = '8'; repop(W.lvn);
+    const bu = $('#burst'); bu.classList.remove('go'); void bu.offsetWidth; bu.classList.add('go');
+    W.lt.textContent = 'Level up!'; W.lk.textContent = 'Level 8 · Trailblazer';
+    W.ring.style.transition = 'none'; W.ring.style.strokeDashoffset = RING;
+    void W.ring.getBoundingClientRect();
+    W.ring.style.transition = ''; W.ring.style.strokeDashoffset = RING * .9;
+    W.ltxt.textContent = '240 / 2,400 XP';
   });
 }
 
@@ -357,22 +402,21 @@ $('#add').addEventListener('click', () => {
   show('win');
   const t = W.slot.getBoundingClientRect();
   fly.animate([box(a, 26), box(t, 24)], { duration: 650, easing: ease, fill: 'forwards' });
-  later(450, () => { W.b1.classList.add('in'); countDown(); });
-  later(2100, () => { W.b2.classList.add('in'); later(350, quest); });
-  later(3700, () => { W.b3.classList.add('in'); later(350, levelUp); });
-  later(5900, toTimeline);
+  later(450, () => { swap(null, W.b1); countDown(); });
+  later(2500, () => { swap(W.b1, W.b2); later(450, quest); });
+  later(5000, () => { swap(W.b2, W.b3); later(400, levelUp); });
+  later(7600, toTimeline);
   later(700, () => { busy = false; });
 });
 
 W.win.addEventListener('click', () => {
   if (phase !== 1 || busy) return;
   timers.forEach(clearTimeout); timers = [];
-  [W.b1, W.b2, W.b3].forEach(b => b.classList.add('in'));
-  W.days.textContent = '0'; W.dcap.innerHTML = '<b>Back in action.</b> Clock reset.';
-  W.qbar.style.width = '100%'; W.qbox.classList.add('done'); W.qtxt.textContent = '3 / 3 complete'; $('#qend').textContent = ''; W.qxp.classList.add('on');
-  level = 8; W.lvn.firstChild.nodeValue = '8'; W.lbox.classList.add('done'); W.lk.textContent = 'Level 8 · Trailblazer';
-  W.lt.textContent = 'Level up!'; W.lbar.style.width = '12%'; W.ltxt.textContent = '240 / 2,400 XP'; W.lnext.textContent = 'Next: Level 9';
-  later(500, toTimeline);
+  W.b1.classList.remove('in'); W.b1.classList.add('out'); W.b2.classList.remove('in'); W.b2.classList.add('out');
+  W.b3.classList.add('in');
+  level = 8; W.lvn.textContent = '8'; W.lt.textContent = 'Level up!'; W.lk.textContent = 'Level 8 · Trailblazer';
+  W.ring.style.strokeDashoffset = RING * .9; W.ltxt.textContent = '240 / 2,400 XP';
+  later(600, toTimeline);
 });
 
 function toTimeline() {
