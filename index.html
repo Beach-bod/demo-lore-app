@@ -171,22 +171,24 @@ input,textarea{-webkit-user-select:text;user-select:text}
 </section>
 
 <style>
-#s-win{align-items:center;justify-content:flex-start;cursor:pointer}
-.slot{width:110px;height:110px;flex:none;margin-top:8px;border-radius:22px}
-.stage{position:relative;flex:1;width:100%;max-width:420px}
-.bt{position:absolute;left:0;right:0;top:50%;opacity:0;transform:translateY(-40%) scale(.92);pointer-events:none;transition:opacity .4s,transform .55s cubic-bezier(.2,.9,.2,1.15)}
-.bt.in{opacity:1;transform:translateY(-50%)}
-.bt.out{opacity:0;transform:translateY(-62%) scale(.96);transition:opacity .3s,transform .4s}
-.days{text-align:center}
-.days .big{font-size:120px;line-height:1;color:var(--acc2);text-shadow:0 0 40px rgba(124,77,255,.6);font-variant-numeric:tabular-nums;display:inline-block}
+#s-win{align-items:center;justify-content:flex-start;cursor:pointer;overflow:hidden}
+.slot{width:104px;height:104px;flex:none;margin-top:6px;border-radius:22px}
+.days{text-align:center;margin-top:14px;opacity:0;transform:translateY(12px);transition:opacity .4s,transform .5s cubic-bezier(.2,.9,.2,1.15)}
+.days.in{opacity:1;transform:none}
+.days .big{font-size:92px;line-height:1;color:var(--acc2);text-shadow:0 0 40px rgba(124,77,255,.6);font-variant-numeric:tabular-nums;display:inline-block}
 .days .big.pop{animation:pop .5s}
 @keyframes pop{40%{transform:scale(1.25)}}
-.days .cap{color:var(--mute);font-size:21px;font-weight:600;margin-top:10px}
+.days .cap{color:var(--mute);font-size:19px;font-weight:600;margin-top:6px}
 .days .cap b{color:var(--ink)}
+.stage{position:relative;flex:1;width:100%;max-width:420px;margin-top:22px}
+.stage .bt{position:absolute;left:0;right:0;top:0;opacity:0;transform:translateX(115%);transition:transform .65s cubic-bezier(.3,.8,.2,1),opacity .45s}
+.stage .bt.in{opacity:1;transform:none}
+.stage .bt.out{opacity:0;transform:translateX(-115%)}
 .qc{border-radius:26px;overflow:hidden;background:var(--s1);box-shadow:0 0 0 1px var(--line),0 20px 60px rgba(0,0,0,.5);transition:box-shadow .4s}
 .qc.done{box-shadow:0 0 0 2px var(--acc),0 0 50px rgba(124,77,255,.35)}
 .qimg{position:relative;aspect-ratio:16/10}
 .qimg svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.qph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .qtag{position:absolute;left:14px;top:14px;display:flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:16px;background:rgba(8,7,12,.6);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);font-size:14px;font-weight:700}
 .qtag svg{position:static;width:15px;height:15px}
 .qok{position:absolute;right:14px;top:14px;width:46px;height:46px;border-radius:50%;background:var(--acc);display:grid;place-items:center;box-shadow:0 0 30px rgba(124,77,255,.8);opacity:0;transform:scale(.3) rotate(-30deg);transition:opacity .25s,transform .5s cubic-bezier(.2,.9,.2,1.5)}
@@ -199,26 +201,26 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .qs{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:16px;color:var(--mute);font-weight:600}
 .xp{font-size:22px;color:var(--acc2);opacity:0;transform:scale(.5);transition:opacity .3s,transform .5s cubic-bezier(.2,.9,.2,1.5)}
 .xp.on{opacity:1;transform:none}
-.lv{text-align:center}
-.ring{position:relative;width:200px;height:200px;margin:0 auto}
+.lvc{text-align:center;padding:22px 18px 24px}
+.ring{position:relative;width:156px;height:156px;margin:0 auto}
 .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
 .ring circle{fill:none;stroke-width:14}
 .ring .tr{stroke:var(--s2)}
 .ring .pr{stroke:url(#lg);stroke-linecap:round;transition:stroke-dashoffset .8s cubic-bezier(.3,.7,.2,1)}
-.ring .num{position:absolute;inset:0;display:grid;place-items:center;font-size:84px;color:var(--ink);line-height:1}
+.ring .num{position:absolute;inset:0;display:grid;place-items:center;font-size:64px;color:var(--ink);line-height:1}
 .ring .num.pop{animation:pop .55s}
 .ring .burst{position:absolute;inset:10px;border-radius:50%;pointer-events:none}
 .ring .burst.go{animation:burst .9s ease-out}
-@keyframes burst{0%{box-shadow:0 0 0 0 rgba(185,162,255,.9)}100%{box-shadow:0 0 0 60px rgba(185,162,255,0)}}
-.lv .h{font-size:34px;margin:16px 0 2px}
-.lv .sub{color:var(--acc2);font-size:19px;font-weight:700}
-.lv .xpline{color:var(--mute);font-size:16px;margin-top:6px;font-variant-numeric:tabular-nums}
+@keyframes burst{0%{box-shadow:0 0 0 0 rgba(185,162,255,.9)}100%{box-shadow:0 0 0 46px rgba(185,162,255,0)}}
+.lvc .h{font-size:30px;margin:14px 0 2px}
+.lvc .sub{color:var(--acc2);font-size:19px;font-weight:700}
+.lvc .xpline{color:var(--mute);font-size:16px;margin-top:6px;font-variant-numeric:tabular-nums}
 .skip{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 18px);left:0;right:0;text-align:center;color:#4f4864;font-size:13px}
 </style>
 <section class="scr" id="s-win">
   <div class="slot" id="slot"></div>
+  <div class="days" id="b1"><span class="big r" id="days">12</span><div class="cap" id="dcap">days since your last adventure</div></div>
   <div class="stage">
-    <div class="bt days" id="b1"><span class="big r" id="days">12</span><div class="cap" id="dcap">days since your last adventure</div></div>
     <div class="bt" id="b2"><div class="qc" id="qbox">
       <div class="qimg">
         <svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
@@ -240,6 +242,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
           <path d="M194 200c0-14 8-22 24-22s26 8 28 22z" fill="#2b1f2a"/><path d="M214 184c8-2 16-1 22 2" stroke="#c46a3c" stroke-width="3" fill="none" stroke-linecap="round"/>
           <path d="M30 200L70 118" stroke="#1a1426" stroke-width="5" stroke-linecap="round"/><path d="M292 200L252 118" stroke="#1a1426" stroke-width="5" stroke-linecap="round"/>
         </svg>
+        <img class="qph" src="https://d8j0ntlcm91z4.cloudfront.net/user_3MGkbqXZoxs08Nq3cqfS7RlJYqX/hf_20261210_232554_aa9d3a08-c552-4a50-9ed0-6786fd4889ae.png" alt="" referrerpolicy="no-referrer" onerror="this.remove()">
         <span class="qtag"><svg class="i" viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>Weekly quest</span>
         <span class="qok"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
       </div>
@@ -247,7 +250,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
         <div class="bar2"><i id="qbar" style="width:66%"></i></div>
         <div class="qs"><span id="qtxt">2 / 3</span><span class="xp r" id="qxp">+150 XP</span></div></div>
     </div></div>
-    <div class="bt lv" id="b3">
+    <div class="bt" id="b3"><div class="qc lvc" id="lbox">
       <div class="ring">
         <svg viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#5b33d6"/><stop offset=".6" stop-color="#7c4dff"/><stop offset="1" stop-color="#b9a2ff"/></linearGradient></defs>
           <circle class="tr" cx="100" cy="100" r="86"/><circle class="pr" id="lring" cx="100" cy="100" r="86" stroke-dasharray="540.35" stroke-dashoffset="151.3"/></svg>
@@ -256,7 +259,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
       <div class="h r" id="lt">Level 7</div>
       <div class="sub" id="lk">Explorer</div>
       <div class="xpline" id="ltxt">1,440 / 2,000 XP</div>
-    </div>
+    </div></div>
   </div>
   <div class="skip">Tap to skip</div>
 </section>
@@ -355,7 +358,7 @@ function resetWin() {
   W.days.textContent = '12'; W.dcap.innerHTML = 'days since your last adventure';
   W.qbox.classList.remove('done'); W.qbar.style.width = '66%'; W.qtxt.textContent = '2 / 3'; W.qxp.classList.remove('on');
   W.ring.style.transition = 'none'; W.ring.style.strokeDashoffset = RING * .28; void W.ring.getBoundingClientRect(); W.ring.style.transition = '';
-  W.lvn.textContent = '7'; W.lt.textContent = 'Level 7'; W.lk.textContent = 'Explorer'; W.ltxt.textContent = '1,440 / 2,000 XP';
+  $('#lbox').classList.remove('done'); W.lvn.textContent = '7'; W.lt.textContent = 'Level 7'; W.lk.textContent = 'Explorer'; W.ltxt.textContent = '1,440 / 2,000 XP';
 }
 const box = (r, rad) => ({ left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', borderRadius: rad + 'px' });
 const swap = (from, to) => { if (from) { from.classList.remove('in'); from.classList.add('out'); } if (to) to.classList.add('in'); };
@@ -379,7 +382,7 @@ function levelUp() {
     level = 8;
     W.lvn.textContent = '8'; repop(W.lvn);
     const bu = $('#burst'); bu.classList.remove('go'); void bu.offsetWidth; bu.classList.add('go');
-    W.lt.textContent = 'Level up!'; W.lk.textContent = 'Level 8 · Trailblazer';
+    W.lt.textContent = 'Level up!'; W.lk.textContent = 'Level 8 · Trailblazer'; $('#lbox').classList.add('done');
     W.ring.style.transition = 'none'; W.ring.style.strokeDashoffset = RING;
     void W.ring.getBoundingClientRect();
     W.ring.style.transition = ''; W.ring.style.strokeDashoffset = RING * .9;
@@ -402,18 +405,18 @@ $('#add').addEventListener('click', () => {
   show('win');
   const t = W.slot.getBoundingClientRect();
   fly.animate([box(a, 26), box(t, 24)], { duration: 650, easing: ease, fill: 'forwards' });
-  later(450, () => { swap(null, W.b1); countDown(); });
-  later(2500, () => { swap(W.b1, W.b2); later(450, quest); });
-  later(5000, () => { swap(W.b2, W.b3); later(400, levelUp); });
-  later(7600, toTimeline);
+  later(450, () => { W.b1.classList.add('in'); countDown(); });
+  later(1900, () => { W.b2.classList.add('in'); later(500, quest); });
+  later(4200, () => { swap(W.b2, W.b3); later(500, levelUp); });
+  later(6900, toTimeline);
   later(700, () => { busy = false; });
 });
 
 W.win.addEventListener('click', () => {
   if (phase !== 1 || busy) return;
   timers.forEach(clearTimeout); timers = [];
-  W.b1.classList.remove('in'); W.b1.classList.add('out'); W.b2.classList.remove('in'); W.b2.classList.add('out');
-  W.b3.classList.add('in');
+  W.b1.classList.add('in'); W.days.textContent = '0'; W.dcap.innerHTML = '<b>Back in action.</b> Clock reset.';
+  W.b2.classList.remove('in'); W.b2.classList.add('out'); W.b3.classList.add('in');
   level = 8; W.lvn.textContent = '8'; W.lt.textContent = 'Level up!'; W.lk.textContent = 'Level 8 · Trailblazer';
   W.ring.style.strokeDashoffset = RING * .9; W.ltxt.textContent = '240 / 2,400 XP';
   later(600, toTimeline);
