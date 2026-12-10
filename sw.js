@@ -1,8 +1,8 @@
 // Saves the demo on the phone so it opens with no signal.
 // Serves the saved copy instantly, then quietly refreshes it when online.
-const CACHE = 'memories-demo-v4';
+const CACHE = 'memories-demo-v5';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-512.png'];
-const REMOTE = ['https://d8j0ntlcm91z4.cloudfront.net/user_3MGkbqXZoxs08Nq3cqfS7RlJYqX/hf_20261210_232554_aa9d3a08-c552-4a50-9ed0-6786fd4889ae.png'];
+const REMOTE = [];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(async c => {
     await c.addAll(FILES);
