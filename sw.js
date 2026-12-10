@@ -1,6 +1,6 @@
 // Saves the demo on the phone so it opens with no signal.
 // Serves the saved copy instantly, then quietly refreshes it when online.
-const CACHE = 'memories-demo-v1';
+const CACHE = 'memories-demo-v2';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
